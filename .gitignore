@@ -1,0 +1,9 @@
+*.iso
+*.iso.gz
+*.7z
+*.vmdk
+*.vmx
+*.vmem
+*.nvram
+.env
+secrets/
