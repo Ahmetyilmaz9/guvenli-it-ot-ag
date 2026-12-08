@@ -8,13 +8,13 @@ Orta ölçekli bir üretim tesisinin ağ ve sunucu altyapısının sanal ortamda
 
 | Bölge   | Ağ             | İçerik                          |
 |---------|----------------|---------------------------------|
-| WAN     | VMware NAT     | pfSense dış bacak               |
+| WAN     | VirtualBox NAT | pfSense dış bacak               |
 | Ofis    | 10.10.20.0/24  | Windows 11 istemci              |
 | Sunucu  | 10.10.30.0/24  | Domain controller, izleme sunucusu |
 | Misafir | 10.10.40.0/24  | Yalnız internet                 |
 | OT      | 10.10.70.0/24  | OpenPLC + FUXA HMI              |
 
-Anahtarlama katmanı (VLAN, trunk, STP, LACP) Packet Tracer'da, güvenlik ve sunucu katmanı VMware Workstation üzerinde kurulmuştur.
+Anahtarlama katmanı (VLAN, trunk, STP, LACP) Packet Tracer'da, güvenlik ve sunucu katmanı VirtualBox üzerinde kurulmuştur.
 
 ## Bileşenler
 
