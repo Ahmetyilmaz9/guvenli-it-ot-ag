@@ -76,7 +76,7 @@ def oge(hid, iid, ad, anahtar, **ek):
     if api("item.get", {"hostids": hid, "filter": {"key_": anahtar}}):
         return api("item.get", {"hostids": hid, "filter": {"key_": anahtar}})[0]["itemid"]
     p = {"hostid": hid, "name": ad, "key_": anahtar, "delay": "10s", "type": 3, "value_type": 3}
-    if ek.get("type") not in (18,):
+    if ek.get("type") not in (7, 18):  # aktif ve bağımlı öğeler arayüzsüz
         p["interfaceid"] = iid
     p.update(ek)
     return api("item.create", p)["itemids"][0]
