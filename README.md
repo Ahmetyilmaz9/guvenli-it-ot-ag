@@ -12,15 +12,29 @@ Orta ölçekli bir üretim tesisinin ağ ve sunucu altyapısının sanal ortamda
 | Ofis    | 10.10.20.0/24  | Windows 11 istemci              |
 | Sunucu  | 10.10.30.0/24  | Domain controller, izleme sunucusu |
 | Misafir | 10.10.40.0/24  | Yalnız internet                 |
-| OT      | 10.10.70.0/24  | OpenPLC + FUXA HMI              |
+| OT      | 10.10.70.0/24  | OpenPLC + Flask HMI (Modbus TCP) |
 
-Anahtarlama katmanı (VLAN, trunk, STP, LACP) Packet Tracer'da, güvenlik ve sunucu katmanı VirtualBox üzerinde kurulmuştur.
+```mermaid
+flowchart TB
+    NET((İnternet)) --- FW[pfSense + Suricata<br/>WAN: VirtualBox NAT]
+    FW -- "OFIS 10.10.20.0/24" --- PC[Windows 11 istemci]
+    FW -- "SUNUCU 10.10.30.0/24" --- DC[DC01 - AD, DNS, DHCP, GPO, dosya]
+    FW -- "SUNUCU" --- MON[MON01 - Zabbix + Grafana]
+    FW -- "MISAFIR 10.10.40.0/24" --- GUEST[Misafir cihazlar]
+    FW -- "OT 10.10.70.0/24" --- PLC[PLC01 - OpenPLC + HMI]
+    PC -. "engelli" .-x PLC
+    GUEST -. "engelli" .-x DC
+```
+
+Kural özeti: ofis yalnızca sunucu bölgesine ve internete çıkar; misafir yalnızca internete çıkar; OT'ye ofisten ve misafirden erişim kapalıdır (ayrıntı: [docs/tests/erisim-testi.md](docs/tests/erisim-testi.md)).
+
+Anahtarlama katmanı (VLAN, trunk, STP, LACP, ACL) Packet Tracer'da ([test sonuçları](docs/tests/packet-tracer-testi.md)), güvenlik ve sunucu katmanı VirtualBox üzerinde kurulmuştur.
 
 ## Bileşenler
 
 - **Güvenlik duvarı:** pfSense CE + Suricata
 - **Kimlik ve dosya:** Windows Server 2025 (AD DS, DNS, DHCP, GPO, dosya sunucusu)
-- **OT simülasyonu:** OpenPLC Runtime, FUXA HMI, Modbus TCP
+- **OT simülasyonu:** OpenPLC Runtime (tank seviye kontrolü), Python/Flask HMI, Modbus TCP
 - **İzleme:** Zabbix + Grafana, Telegram uyarıları
 - **Yedekleme:** Windows Server Backup, pfSense ve veritabanı yedekleri
 
@@ -32,6 +46,8 @@ Anahtarlama katmanı (VLAN, trunk, STP, LACP) Packet Tracer'da, güvenlik ve sun
 | `packet-tracer/` | Anahtarlama katmanı `.pkt` dosyası ve çıktılar |
 | `configs/pfsense/` | pfSense ayar yedeği (parolalar temizlenmiş) |
 | `scripts/powershell/` | AD, kullanıcı, GPO kurulum scriptleri |
+| `scripts/lab/` | Sanal makinelere betikleri uygulayan yardımcılar |
+| `scripts/test/` | Erişim testi betikleri |
 | `compose/` | Zabbix, Grafana ve OT servislerinin Docker Compose dosyaları |
 | `ot/` | PLC programı ve HMI ekranı |
 
