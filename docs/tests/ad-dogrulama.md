@@ -22,8 +22,9 @@ kurulumdan sonra DC üzerinde PowerShell ile alınmıştır (11 Aralık 2026).
 | Misafir 10.10.40.0/24 | .100 – .200 | Active |
 | OT 10.10.70.0/24 | .100 – .200 | Active |
 
-Sunucu, Active Directory'de yetkilendirilmiş DHCP sunucusudur. Diğer bölgelerin istemcileri bu sunucuya
-pfSense DHCP aktarımı (relay) üzerinden ulaşacak şekilde tasarlanmıştır.
+Sunucu, Active Directory'de yetkilendirilmiş DHCP sunucusudur. pfSense, Ofis, Misafir ve OT bölgelerindeki
+DHCP isteklerini bu sunucuya aktarır (relay, [`configs/pfsense/dhcp-relay.php`](../../configs/pfsense/dhcp-relay.php)).
+Doğrulama: PC01 ve Kali adreslerini DC'den aldı ([istemci doğrulaması](istemci-dogrulama.md)).
 
 ## OU yapısı ve kullanıcılar
 
