@@ -5,3 +5,4 @@
 *.php text eol=lf
 *.pkt binary
 *.json text eol=lf
+*.rules text eol=lf

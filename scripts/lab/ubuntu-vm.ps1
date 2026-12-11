@@ -65,7 +65,7 @@ $network = @"
 version: 2
 ethernets:
   birincil:
-    match: {name: "en*"}
+    match: {name: "enp0s3"}   # yalnız 1. kart; 2. kart (varsa) IDS sensörüdür, IP almaz
     dhcp4: false
     addresses: [$Ip/24]
     routes: [{to: default, via: $gw}]
