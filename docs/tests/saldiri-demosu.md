@@ -90,8 +90,58 @@ ENGELLENDI: 10.10.70.10:502 bağlantısı kurulamadı (timed out)
   kimlik doğrulama olmadığı için PLC'yi koruyan tek katman ağ ayrımıdır.
 - **Tespit:** Ağ ayrımı aşılsa bile (yanlış kural, ele geçirilmiş mühendislik istasyonu) Zabbix güvenlik
   sınırındaki değişikliği 5 saniyelik okuma aralığıyla yakalıyor.
-- **Sınır:** Zabbix yalnız *sonucu* (değişen değeri) görüyor, kimin yazdığını görmüyor. Yazma isteğini ağ
-  üzerinde yakalamak için Suricata ile Modbus yazma kuralı sonraki adımdır.
+- **Ağ tabanlı tespit:** Zabbix yalnız *sonucu* (değişen değeri) görür. Kimin, hangi komutu gönderdiğini
+  aşağıdaki Suricata sensörü yakalar.
+
+## Aşama 4: Suricata ile ağ tabanlı tespit (OT IDS)
+
+mon01'e OT anahtarını dinleyen ikinci bir ağ kartı eklendi. Kartın IP adresi yok ve karışık (promiscuous)
+modda çalışıyor; fiziksel fabrikadaki SPAN portunun karşılığı budur. Suricata 7.0 bu kartı dinliyor ve
+[`compose/izleme/suricata/fabrika-ot.rules`](../../compose/izleme/suricata/fabrika-ot.rules) içindeki 5 özel
+kuralı uyguluyor:
+
+| SID | Kural |
+|---|---|
+| 9000001 | Güvenlik sınırı registerına (HR1) yazma |
+| 9000002 | Bobin yazma (pompa / vana) |
+| 9000003 | Holding register yazma |
+| 9000004 | OT ve izleme sunucusu dışındaki bir kaynaktan Modbus bağlantısı |
+| 9000005 | OT ağına port taraması |
+
+Alarmlar `eve.json` dosyasına yazılıyor. Zabbix ajanı bu dosyayı aktif `log[]` öğesiyle okuyor ve
+"OT IDS: Modbus saldırısı tespit edildi" tetikleyicisi (felaket önem derecesi) devreye giriyor.
+
+Düz ağ senaryosu tekrarlandı (19:23:26 saldırı, 19:23:50 onarım). Suricata alarmları (saat UTC):
+
+```
+16:23:26 10.10.20.100 -> 10.10.70.10:502 sid 9000004 FABRIKA-OT Yetkisiz kaynaktan Modbus baglantisi
+16:23:26 10.10.20.100 -> 10.10.70.10:502 sid 9000003 FABRIKA-OT Modbus yazma: holding register
+16:23:26 10.10.20.100 -> 10.10.70.10:502 sid 9000002 FABRIKA-OT Modbus yazma: bobin komutu (pompa/vana)
+16:23:50 10.10.20.100 -> 10.10.70.10:502 sid 9000002 FABRIKA-OT Modbus yazma: bobin komutu (pompa/vana)
+16:23:50 10.10.20.100 -> 10.10.70.10:502 sid 9000003 FABRIKA-OT Modbus yazma: holding register
+```
+
+Zabbix olayları:
+
+| Saat | Olay |
+|---|---|
+| 19:23:26 | Saldırı |
+| 19:23:29 | **BAŞLADI** OT IDS: Modbus saldırısı tespit edildi (Suricata) — **3 sn** |
+| 19:23:29 | **BAŞLADI** OT IDS: yetkisiz kaynaktan Modbus / tarama |
+| 19:23:30 | **BAŞLADI** PLC güvenlik sınırı değiştirildi — 4 sn |
+
+**Gözlemler**
+
+- İki tespit katmanı birbirini tamamlıyor. Suricata saldırganın IP adresini ve gönderdiği komut türünü
+  veriyor. Zabbix ise süreç üzerindeki etkiyi (değişen sınır, yükselen seviye) gösteriyor.
+- Zabbix'in her 5 saniyede bir yaptığı Modbus okumaları yanlış alarm üretmedi; izleme sunucusu kuralda
+  beklenen kaynak olarak tanımlı.
+- Operatörün onarım komutu da alarm üretti. Bu beklenen bir sonuç: ağ üzerinden gelen her yazma
+  incelenmelidir. Gerçek tesiste mühendislik istasyonunun adresi kurala izinli kaynak olarak eklenir.
+- Segmentli ağda Suricata alarm üretmez, çünkü saldırı trafiği pfSense'te düşürülür ve OT ağına hiç ulaşmaz.
+- **Bilinen eksik:** Güvenlik sınırı registerına özel kural (SID 9000001) bu testte tetiklenmedi. Aynı yazmayı
+  genel holding register kuralı (9000003) yakaladı. Adres eşleşmesi (0 veya 1 tabanlı adresleme) ayrıca
+  incelenecek.
 
 ## Tekrar üretme
 

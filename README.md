@@ -16,26 +16,28 @@ Orta ölçekli bir üretim tesisinin ağ ve sunucu altyapısının sanal ortamda
 
 ```mermaid
 flowchart TB
-    NET((İnternet)) --- FW[pfSense + Suricata<br/>WAN: VirtualBox NAT]
+    NET((İnternet)) --- FW[pfSense<br/>WAN: VirtualBox NAT]
     FW -- "OFIS 10.10.20.0/24" --- PC[Windows 11 istemci]
     FW -- "SUNUCU 10.10.30.0/24" --- DC[DC01 - AD, DNS, DHCP, GPO, dosya]
-    FW -- "SUNUCU" --- MON[MON01 - Zabbix + Grafana]
+    FW -- "SUNUCU" --- MON[MON01 - Zabbix + Grafana + Suricata]
     FW -- "MISAFIR 10.10.40.0/24" --- GUEST[Misafir cihazlar]
     FW -- "OT 10.10.70.0/24" --- PLC[PLC01 - OpenPLC + HMI]
+    MON -. "SPAN: IP'siz dinleme" .- PLC
     PC -. "engelli" .-x PLC
     GUEST -. "engelli" .-x DC
 ```
 
-Kural özeti: ofis yalnızca sunucu bölgesine ve internete çıkar; misafir yalnızca internete çıkar; OT'ye ofisten ve misafirden erişim kapalıdır (ayrıntı: [docs/tests/erisim-testi.md](docs/tests/erisim-testi.md)).
+Saldırı senaryosu sonuçları: [docs/tests/saldiri-demosu.md](docs/tests/saldiri-demosu.md). Kural özeti: ofis yalnızca sunucu bölgesine ve internete çıkar; misafir yalnızca internete çıkar; OT'ye ofisten ve misafirden erişim kapalıdır (ayrıntı: [docs/tests/erisim-testi.md](docs/tests/erisim-testi.md)).
 
 Anahtarlama katmanı (VLAN, trunk, STP, LACP, ACL) Packet Tracer'da ([test sonuçları](docs/tests/packet-tracer-testi.md)), güvenlik ve sunucu katmanı VirtualBox üzerinde kurulmuştur.
 
 ## Bileşenler
 
-- **Güvenlik duvarı:** pfSense CE + Suricata
+- **Güvenlik duvarı:** pfSense CE (bölge tabanlı kurallar)
+- **OT saldırı tespiti:** Suricata 7, OT ağını IP'siz kartla pasif dinler; özel Modbus yazma kuralları, alarmlar Zabbix'e
 - **Kimlik ve dosya:** Windows Server 2025 (AD DS, DNS, DHCP, GPO, dosya sunucusu)
 - **OT simülasyonu:** OpenPLC Runtime (tank seviye kontrolü), Python/Flask HMI, Modbus TCP
-- **İzleme:** Zabbix + Grafana, Telegram uyarıları
+- **İzleme:** Zabbix 7 (ICMP, Modbus ile süreç verisi, IDS alarmları) + Grafana panosu
 - **Yedekleme:** Windows Server Backup, pfSense ve veritabanı yedekleri
 
 ## Klasörler
