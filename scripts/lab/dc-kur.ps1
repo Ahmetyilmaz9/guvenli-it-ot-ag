@@ -22,16 +22,16 @@ function Invoke-Misafir([string]$Kullanici, [string[]]$Arguman, [switch]$Yeniden
 }
 
 if ($Adim -eq 1) {
-    & $vb guestcontrol $Vm mkdir --username labadmin --password $admin --parents $hedef
+    & $vb guestcontrol $Vm mkdir --username Administrator --password $admin --parents $hedef
     Get-ChildItem $kaynak -File | ForEach-Object {
-        & $vb guestcontrol $Vm copyto --username labadmin --password $admin --target-directory "$hedef\" $_.FullName
+        & $vb guestcontrol $Vm copyto --username Administrator --password $admin --target-directory "$hedef\" $_.FullName
     }
-    Invoke-Misafir 'labadmin' @('-File', "$hedef\01-ag-ve-ad.ps1", '-DsrmParola', (Get-Sifre 'DSRM')) -YenidenBaslar
+    Invoke-Misafir 'Administrator' @('-File', "$hedef\01-ag-ve-ad.ps1", '-DsrmParola', (Get-Sifre 'DSRM')) -YenidenBaslar
     Write-Host 'Adım 1 bitti; DC yeniden başlıyor. Açıldıktan sonra: .\dc-kur.ps1 -Adim 2'
 } else {
-    $k = 'labadmin@fabrika.local'
+    $k = 'Administrator'  # yerleşik hesap UAC süzgecine takılmaz
     Invoke-Misafir $k @('-File', "$hedef\02-dns-dhcp.ps1")
-    Invoke-Misafir $k @('-File', "$hedef\03-ou-kullanici.ps1", '-VarsayilanParola', (Get-Sifre 'DOMAIN_KULLANICI_VARSAYILAN'))
+    Invoke-Misafir $k @('-File', "$hedef\03-ou-kullanici.ps1", '-VarsayilanParola', (Get-Sifre 'DOMAIN_KULLANICI_VARSAYILAN'), '-Csv', "$hedef\kullanicilar.csv")
     Invoke-Misafir $k @('-File', "$hedef\04-gpo.ps1")
     Invoke-Misafir $k @('-File', "$hedef\05-dosya-sunucusu.ps1")
     Write-Host 'Adım 2 bitti.'
