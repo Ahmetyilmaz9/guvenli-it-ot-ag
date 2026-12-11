@@ -32,6 +32,6 @@ systemctl enable --now docker
 [ -d /opt/guvenli-it-ot-ag ] || git clone -q "$REPO" /opt/guvenli-it-ot-ag
 cd /opt/guvenli-it-ot-ag/compose/izleme
 umask 077
-printf 'DB_PAROLA=%s\nGRAFANA_PAROLA=%s\n' "$DB_PAROLA" "$GRAFANA_PAROLA" > .env
+printf 'DB_PAROLA=%s\nGRAFANA_PAROLA=%s\nZABBIX_ADMIN_PAROLA=%s\n' "$DB_PAROLA" "$GRAFANA_PAROLA" "${ZABBIX_ADMIN_PAROLA:-zabbix}" > .env
 docker compose --env-file .env up -d
 docker compose ps

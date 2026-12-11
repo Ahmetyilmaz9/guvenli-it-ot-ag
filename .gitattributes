@@ -4,3 +4,4 @@
 *.yml text eol=lf
 *.php text eol=lf
 *.pkt binary
+*.json text eol=lf
