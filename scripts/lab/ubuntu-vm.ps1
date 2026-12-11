@@ -12,6 +12,7 @@ param(
     [Parameter(Mandatory)][string]$Ag,
     [int]$RamMB = 2048,
     [int]$DiskGB = 30,
+    [int]$Cpu = 2,
     [ValidateSet('izleme', 'plc', 'yok')][string]$Rol = 'yok',
     [string]$Imaj = 'D:\Bitirme\ISO\cloud\ubuntu-24.04-server-cloudimg-amd64.vmdk',
     [string]$VmKok = 'D:\Bitirme\VM',
@@ -89,7 +90,7 @@ if (-not (Test-Path $disk)) {
     & $vb modifymedium disk $disk --resize ($DiskGB * 1024) | Out-Null
 }
 & $vb createvm --name $Ad --ostype Ubuntu_64 --basefolder $VmKok --register | Out-Null
-& $vb modifyvm $Ad --memory $RamMB --cpus 1 --paravirtprovider minimal --nic1 intnet --intnet1 $Ag --nictype1 82540EM `
+& $vb modifyvm $Ad --memory $RamMB --cpus $Cpu --paravirtprovider kvm --nic1 intnet --intnet1 $Ag --nictype1 82540EM `
     --graphicscontroller vmsvga --vram 16 --audio-enabled off --uart1 0x3F8 4 --uartmode1 disconnected --boot1 disk --boot2 none
 & $vb storagectl $Ad --name SATA --add sata --controller IntelAhci --portcount 2
 & $vb storageattach $Ad --storagectl SATA --port 0 --device 0 --type hdd --medium $disk

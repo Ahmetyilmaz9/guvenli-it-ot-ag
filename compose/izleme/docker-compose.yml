@@ -48,7 +48,6 @@ services:
     environment:
       ZBX_HOSTNAME: "Zabbix server"
       ZBX_SERVER_HOST: zabbix-server
-      ZBX_PASSIVESERVERS: zabbix-server
 
   grafana:
     image: grafana/grafana-oss:11.3.0
