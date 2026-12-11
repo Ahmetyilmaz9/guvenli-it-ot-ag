@@ -1,0 +1,11 @@
+# Fabrika OT ağı - özel Suricata kuralları
+# Sensör OT anahtarını pasif dinler (SPAN/TAP); IP adresi yoktur, trafiğe dokunmaz.
+# OT_NET = 10.10.70.0/24, IZLEME = Zabbix sunucusu (Modbus'tan yalnız OKUMA yapar, beklenen trafik)
+#
+# HMI PLC ile aynı makinede çalışır; ağ üzerinden PLC'ye gelen her Modbus YAZMA isteği beklenmeyendir.
+
+alert modbus any any -> $OT_NET 502 (msg:"FABRIKA-OT Modbus yazma: PLC guvenlik siniri (HR1) degistirilmeye calisildi"; modbus: access write holding, address 1; classtype:attempted-admin; priority:1; sid:9000001; rev:1;)
+alert modbus any any -> $OT_NET 502 (msg:"FABRIKA-OT Modbus yazma: bobin komutu (pompa/vana)"; modbus: access write coils; classtype:attempted-admin; priority:1; sid:9000002; rev:1;)
+alert modbus any any -> $OT_NET 502 (msg:"FABRIKA-OT Modbus yazma: holding register"; modbus: access write holding; classtype:attempted-admin; priority:2; sid:9000003; rev:1;)
+alert tcp ![$OT_NET,$IZLEME] any -> $OT_NET 502 (msg:"FABRIKA-OT Yetkisiz kaynaktan Modbus baglantisi"; flow:to_server; flags:S; classtype:policy-violation; priority:2; sid:9000004; rev:1;)
+alert tcp any any -> $OT_NET any (msg:"FABRIKA-OT OT agina port taramasi"; flags:S; threshold: type threshold, track by_src, count 15, seconds 10; classtype:attempted-recon; priority:2; sid:9000005; rev:1;)

@@ -48,6 +48,26 @@ services:
     environment:
       ZBX_HOSTNAME: "Zabbix server"
       ZBX_SERVER_HOST: zabbix-server
+    volumes:
+      - suricata-log:/var/log/suricata:ro   # IDS alarmlarını log[] öğesiyle okur
+
+  # OT ağı saldırı tespit sensörü. mon01'in 2. ağ kartı OT anahtarını IP'siz,
+  # karışık (promiscuous) modda dinler: fiziksel fabrikadaki SPAN portunun karşılığı.
+  suricata:
+    image: jasonish/suricata:7.0
+    restart: unless-stopped
+    network_mode: host
+    cap_add: [NET_ADMIN, NET_RAW, SYS_NICE]
+    command: >
+      -i ${SURICATA_ARAYUZ:-enp0s8} -k none
+      -S /etc/suricata/rules/fabrika-ot.rules
+      --set app-layer.protocols.modbus.enabled=yes
+      --set vars.address-groups.HOME_NET=[10.10.0.0/16]
+      --set vars.address-groups.OT_NET=[10.10.70.0/24]
+      --set vars.address-groups.IZLEME=[10.10.30.20]
+    volumes:
+      - ./suricata/fabrika-ot.rules:/etc/suricata/rules/fabrika-ot.rules:ro
+      - suricata-log:/var/log/suricata
 
   grafana:
     image: grafana/grafana-oss:11.3.0
@@ -67,3 +87,4 @@ services:
 volumes:
   pgdata:
   grafana:
+  suricata-log:

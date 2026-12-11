@@ -133,4 +133,15 @@ tetik("PLC güvenlik sınırı değiştirildi (olası yetkisiz Modbus yazma)",
       "Üst sınır yalnız mühendislik istasyonundan değiştirilebilir; beklenmeyen değişiklik saldırı belirtisidir.")
 tetik("Tank taşma seviyesinde", "last(/plc01/tank.seviye)>=950 or last(/plc01/tank.tasma)=1", 5)
 tetik("Tank yüksek seviye", "last(/plc01/tank.seviye)>=850", 3)
+# OT IDS: Suricata alarmlarını (eve.json) sunucunun ajanı aktif log öğesiyle okur
+if zs:
+    zhid = zs[0]["hostid"]
+    zid = zs[0]["interfaces"][0]["interfaceid"]
+    ids = "log[/var/log/suricata/eve.json,FABRIKA-OT,,,skip]"
+    oge(zhid, zid, "OT IDS (Suricata) alarmları", ids, type=7, value_type=2, delay="5s", history="7d")
+    tetik("OT IDS: Modbus saldırısı tespit edildi (Suricata)",
+          f'count(/Zabbix server/{ids},2m,"like","FABRIKA-OT Modbus yazma")>0', 5,
+          "OT ağına ağ üzerinden Modbus yazma isteği geldi. Kaynak IP alarm kaydında.")
+    tetik("OT IDS: yetkisiz kaynaktan Modbus / tarama",
+          f'count(/Zabbix server/{ids},2m,"regexp","Yetkisiz kaynaktan|port taramasi")>0', 4)
 print("Zabbix ayarı tamam")

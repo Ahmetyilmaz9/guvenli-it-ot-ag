@@ -29,6 +29,14 @@ apt-get update -q
 apt-get install -y -q docker.io docker-compose-v2 git
 systemctl enable --now docker
 
+# 2. ağ kartı varsa OT sensörü olarak IP'siz aç (Suricata dinler)
+ids=${SURICATA_ARAYUZ:-enp0s8}
+if ip link show "$ids" >/dev/null 2>&1; then
+  printf 'network:\n  version: 2\n  ethernets:\n    %s:\n      dhcp4: false\n      dhcp6: false\n      link-local: []\n' "$ids" > /etc/netplan/60-ids.yaml
+  chmod 600 /etc/netplan/60-ids.yaml
+  netplan apply
+fi
+
 [ -d /opt/guvenli-it-ot-ag ] || git clone -q "$REPO" /opt/guvenli-it-ot-ag
 cd /opt/guvenli-it-ot-ag/compose/izleme
 umask 077
