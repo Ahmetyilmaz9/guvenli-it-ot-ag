@@ -118,7 +118,7 @@ bobin = oge(hid, iid, "Modbus: bobinler 0-3", f"modbus.get[tcp://{PLC}:502,1,1,0
 
 
 def bagimli(ad, anahtar, ana, yol, birim=""):
-    return oge(hid, iid, ad, anahtar, type=18, master_itemid=ana, units=birim,
+    return oge(hid, iid, ad, anahtar, type=18, master_itemid=ana, units=birim, delay="0",
                preprocessing=[{"type": 12, "params": yol, "error_handler": 0, "error_handler_params": ""}])
 
 
