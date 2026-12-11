@@ -1,0 +1,67 @@
+# İzleme yığını: Zabbix 7.0 LTS (PostgreSQL) + Grafana
+# mon01 (10.10.30.20) üzerinde:  docker compose --env-file .env up -d
+# Parolalar .env dosyasında durur (.env.example'a bakın); .env repoya konmaz.
+name: izleme
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: ${DB_PAROLA}
+      POSTGRES_DB: zabbix
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  zabbix-server:
+    image: zabbix/zabbix-server-pgsql:alpine-7.0-latest
+    restart: unless-stopped
+    depends_on: [postgres]
+    environment:
+      DB_SERVER_HOST: postgres
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: ${DB_PAROLA}
+      POSTGRES_DB: zabbix
+      ZBX_STARTPINGERS: 3
+    ports:
+      - "10051:10051"
+
+  zabbix-web:
+    image: zabbix/zabbix-web-nginx-pgsql:alpine-7.0-latest
+    restart: unless-stopped
+    depends_on: [zabbix-server]
+    environment:
+      ZBX_SERVER_HOST: zabbix-server
+      DB_SERVER_HOST: postgres
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: ${DB_PAROLA}
+      POSTGRES_DB: zabbix
+      PHP_TZ: Europe/Istanbul
+    ports:
+      - "8080:8080"
+
+  # Sunucunun kendi ajanı; Modbus eklentisiyle PLC'yi de okur (modbus.get)
+  zabbix-agent2:
+    image: zabbix/zabbix-agent2:alpine-7.0-latest
+    restart: unless-stopped
+    environment:
+      ZBX_HOSTNAME: "Zabbix server"
+      ZBX_SERVER_HOST: zabbix-server
+      ZBX_PASSIVESERVERS: zabbix-server
+
+  grafana:
+    image: grafana/grafana-oss:11.3.0
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PAROLA}
+      GF_INSTALL_PLUGINS: alexanderzobnin-zabbix-app
+      GF_DEFAULT_TIMEZONE: Europe/Istanbul
+    volumes:
+      - grafana:/var/lib/grafana
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
+  grafana:

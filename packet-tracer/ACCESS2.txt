@@ -1,0 +1,37 @@
+! ACCESS2 - Cisco 2960-24TT (sunucu odası / üretim erişim anahtarı)
+enable
+configure terminal
+hostname ACCESS2
+no ip domain-lookup
+vlan 20
+ name OFIS
+vlan 30
+ name SUNUCU
+vlan 40
+ name MISAFIR
+vlan 70
+ name OT
+exit
+spanning-tree mode rapid-pvst
+!
+interface gigabitEthernet 0/1
+ description CORE
+ switchport mode trunk
+ switchport trunk allowed vlan 20,30,40,70
+interface fastEthernet 0/24
+ description ACCESS1 yedek
+ switchport mode trunk
+ switchport trunk allowed vlan 20,30,40,70
+!
+interface fastEthernet 0/1
+ description SUNUCU
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+interface fastEthernet 0/2
+ description PLC
+ switchport mode access
+ switchport access vlan 70
+ spanning-tree portfast
+end
+write memory

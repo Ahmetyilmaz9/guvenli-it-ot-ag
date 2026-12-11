@@ -1,0 +1,41 @@
+! ACCESS1 - Cisco 2960-24TT (ofis katı erişim anahtarı)
+enable
+configure terminal
+hostname ACCESS1
+no ip domain-lookup
+vlan 20
+ name OFIS
+vlan 30
+ name SUNUCU
+vlan 40
+ name MISAFIR
+vlan 70
+ name OT
+exit
+spanning-tree mode rapid-pvst
+!
+! CORE'a LACP EtherChannel (Gi0/1-2 -> CORE Fa0/21-22)
+interface range gigabitEthernet 0/1 - 2
+ switchport mode trunk
+ channel-group 1 mode active
+interface port-channel 1
+ switchport mode trunk
+ switchport trunk allowed vlan 20,30,40,70
+!
+! ACCESS2'ye yedek bağlantı (STP bunu bloklar)
+interface fastEthernet 0/24
+ switchport mode trunk
+ switchport trunk allowed vlan 20,30,40,70
+!
+interface fastEthernet 0/1
+ description PC-OFIS
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+interface fastEthernet 0/2
+ description PC-MISAFIR
+ switchport mode access
+ switchport access vlan 40
+ spanning-tree portfast
+end
+write memory

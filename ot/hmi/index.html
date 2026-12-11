@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tank Hattı HMI</title>
+<style>
+:root{--bg:#1c2127;--pan:#262c33;--ink:#e8eaed;--mut:#9aa3ad;--su:#2f8fd8;--ok:#3cb371;--uy:#f0b429;--al:#e5484d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#11151a;border-bottom:3px solid var(--uy)}
+h1{font-size:20px;margin:0}
+.bag{font-size:14px;padding:4px 10px;border-radius:4px;background:var(--ok);color:#06210f;font-weight:600}
+.bag.yok{background:var(--al);color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:24px;max-width:960px;margin:0 auto}
+.pan{background:var(--pan);border-radius:8px;padding:20px}
+.tank{position:relative;height:340px;border:4px solid #8893a0;border-top:none;border-radius:0 0 14px 14px;margin:10px auto;width:200px;overflow:hidden;background:#151a1f}
+.su{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#5fb2ee,var(--su));transition:height .5s}
+.sinir{position:absolute;left:-4px;right:-4px;border-top:2px dashed var(--uy)}
+.sinir span{position:absolute;right:6px;top:-20px;font-size:12px;color:var(--uy)}
+.deger{text-align:center;font-size:40px;font-weight:700;font-variant-numeric:tabular-nums}
+.alt{text-align:center;color:var(--mut);font-size:14px}
+.satir{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #353c44}
+.durum{font-weight:600}
+.on{color:var(--ok)}.off{color:var(--mut)}
+button{font:600 15px system-ui;min-height:44px;padding:0 16px;border-radius:6px;border:0;cursor:pointer;margin-left:6px}
+.bas{background:var(--ok);color:#06210f}.dur{background:#4a525c;color:#fff}
+.uyari{margin-top:16px;padding:12px;border-radius:6px;font-weight:600;display:none}
+.uyari.g{display:block}
+.y{background:var(--uy);color:#2a1d00}.t{background:var(--al);color:#fff}
+@media(max-width:640px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>Tank Dolum Hattı - Operatör Ekranı</h1><span class="bag" id="bag">PLC bağlı</span></header>
+<main>
+ <section class="pan">
+  <div class="tank"><div class="su" id="su" style="height:30%"></div><div class="sinir" id="sinir"><span id="sinirYazi">Güvenlik sınırı 850</span></div></div>
+  <div class="deger" id="seviye">–</div>
+  <div class="alt">Seviye (0–1000)</div>
+ </section>
+ <section class="pan">
+  <div class="satir"><div>Pompa <div class="durum" id="pompa">–</div></div><div><button class="bas" data-c="pompa" data-v="1">Çalıştır</button><button class="dur" data-c="pompa" data-v="0">Durdur</button></div></div>
+  <div class="satir"><div>Boşaltma vanası <div class="durum" id="vana">–</div></div><div><button class="bas" data-c="vana" data-v="1">Aç</button><button class="dur" data-c="vana" data-v="0">Kapat</button></div></div>
+  <div class="uyari y" id="alarm">Yüksek seviye uyarısı</div>
+  <div class="uyari t" id="tasma">TANK TAŞTI - güvenlik sınırı aşılmış</div>
+ </section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+async function yenile(){
+  try{
+    const r=await fetch('/api/durum');const d=await r.json();
+    if(!d.baglanti)throw 0;
+    $('bag').textContent='PLC bağlı';$('bag').className='bag';
+    $('su').style.height=(d.seviye/10)+'%';
+    $('sinir').style.bottom=(Math.min(d.ust_sinir,1000)/10)+'%';
+    $('sinirYazi').textContent='Güvenlik sınırı '+d.ust_sinir;
+    $('seviye').textContent=d.seviye;
+    $('pompa').textContent=d.pompa?'Çalışıyor':'Durdu';$('pompa').className='durum '+(d.pompa?'on':'off');
+    $('vana').textContent=d.vana?'Açık':'Kapalı';$('vana').className='durum '+(d.vana?'on':'off');
+    $('alarm').classList.toggle('g',d.alarm&&!d.tasma);
+    $('tasma').classList.toggle('g',d.tasma);
+  }catch(e){$('bag').textContent='PLC bağlantısı yok';$('bag').className='bag yok'}
+}
+document.querySelectorAll('button[data-c]').forEach(b=>b.addEventListener('click',async()=>{
+  await fetch('/api/'+b.dataset.c,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({acik:b.dataset.v==='1'})});
+  yenile();
+}));
+yenile();setInterval(yenile,1000);
+}
+</script>
+</body>
+</html>
