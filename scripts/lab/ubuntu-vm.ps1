@@ -17,7 +17,8 @@ param(
     [string]$VmKok = 'D:\Bitirme\VM',
     [string]$SifreDosyasi = 'D:\Bitirme\lab-sifreler.txt'
 )
-$ErrorActionPreference = 'Stop'
+# VBoxManage ilerlemeyi stderr'e yazar; PowerShell 5.1 bunu hata sanmasın
+$ErrorActionPreference = 'Continue'
 $vb = 'C:\Program Files\Oracle\VirtualBox\VBoxManage.exe'
 function Get-Sifre($k) { ((Get-Content $SifreDosyasi | Select-String "^$k=").Line -split '=', 2)[1] }
 $raw = 'https://raw.githubusercontent.com/Ahmetyilmaz9/guvenli-it-ot-ag/main'
@@ -80,7 +81,11 @@ $viso = "--iprt-iso-maker-file-marker-bourne-sh $([guid]::NewGuid()) --volume-id
 
 $disk = "$klasor\$Ad.vdi"
 if (-not (Test-Path $disk)) {
+    # Bulut imajının disk kimliği sıfırdır; önceki kopyadan kalan kaydı düşürmezsek klonlama reddedilir
+    & $vb closemedium disk $Imaj 2>$null
     & $vb clonemedium disk $Imaj $disk --format VDI | Out-Null
+    & $vb closemedium disk $Imaj 2>$null
+    if (-not (Test-Path $disk)) { throw "Disk kopyalanamadı: $disk" }
     & $vb modifymedium disk $disk --resize ($DiskGB * 1024) | Out-Null
 }
 & $vb createvm --name $Ad --ostype Ubuntu_64 --basefolder $VmKok --register | Out-Null
