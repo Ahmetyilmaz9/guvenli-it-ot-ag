@@ -36,7 +36,7 @@ $rules = array_values(array_filter(config_get_path('filter/rule', []), function 
 }));
 
 $t = (int)(microtime(true) * 100);
-function kural($tip, $if, $kaynak, $hedef, $acik, $proto = null, $port = null, $log = false) {
+function kural($tip, $if, $kaynak, $hedef, $acik, $proto = null, $port = null, $log = false, $kapali = false) {
     global $t;
     $r = ['type' => $tip, 'interface' => $if, 'ipprotocol' => 'inet',
           'source' => $kaynak, 'destination' => $hedef,
@@ -45,6 +45,7 @@ function kural($tip, $if, $kaynak, $hedef, $acik, $proto = null, $port = null, $
     if ($proto) $r['protocol'] = $proto;
     if ($port) $r['destination']['port'] = $port;
     if ($log) $r['log'] = '';
+    if ($kapali) $r['disabled'] = '';
     return $r;
 }
 $net  = fn($if) => ['network' => $if];
@@ -65,7 +66,9 @@ $yeni = [
     kural('pass',  'opt2', $net('opt2'), $internet, 'Misafir yalniz internete'),
     // OT
     kural('pass',  'opt3', $net('opt3'), $self, 'OT DNS (pfSense)', 'tcp/udp', '53'),
-    kural('pass',  'opt3', $net('opt3'), $internet, 'GECICI: OT kurulum icin internet (kurulumdan sonra kapat)'),
+    kural('pass',  'opt3', $net('opt3'), $self, 'OT saat esitleme (pfSense NTP)', 'udp', '123'),
+    // Yalnız ilk kurulumda (paket indirme) elle etkinleştirilir; normalde KAPALI yazılır.
+    kural('pass',  'opt3', $net('opt3'), $internet, 'GECICI: OT kurulum icin internet (kurulumdan sonra kapat)', null, null, false, true),
 ];
 
 // Yeni kuralları en üste koy (anti-lockout kuralı pfSense'in kendi iç kuralıdır, etkilenmez)

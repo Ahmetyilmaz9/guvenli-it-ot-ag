@@ -49,6 +49,11 @@ WantedBy=multi-user.target
 EOF
 systemctl daemon-reload
 systemctl enable --now hmi
+
+# Saat: OT internete çıkamaz; tek kaynak pfSense'in OT ağ geçidi (kural: OT -> pfSense UDP 123)
+mkdir -p /etc/systemd/timesyncd.conf.d
+printf '[Time]\nNTP=10.10.70.1\nFallbackNTP=\n' > /etc/systemd/timesyncd.conf.d/fabrika.conf
+systemctl restart systemd-timesyncd
 sleep 5
 ss -ltnp | grep -E ':502|:8080|:8000' || true
 echo "OT kurulumu bitti"
