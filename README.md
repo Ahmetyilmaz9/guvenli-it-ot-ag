@@ -4,6 +4,11 @@ Orta ölçekli bir üretim tesisinin ağ ve sunucu altyapısının sanal ortamda
 
 > Durum: geliştiriliyor (Aralık 2026)
 
+## Rapor ve sunum
+
+- [Bitirme raporu](https://claude.ai/artifact/RHfbwYMdDKTXXUDXDL52eF): özet, arka plan, risk analizi, tasarım, uygulama, test sonuçları, değerlendirme
+- [Sunum](https://claude.ai/artifact/TAGei79YrPB3m69tKtpMG6): 14 slayt, konuşmacı notlarıyla
+
 ## Mimari
 
 | Bölge   | Ağ             | İçerik                          |
