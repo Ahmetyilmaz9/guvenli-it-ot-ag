@@ -139,9 +139,16 @@ Zabbix olayları:
 - Operatörün onarım komutu da alarm üretti. Bu beklenen bir sonuç: ağ üzerinden gelen her yazma
   incelenmelidir. Gerçek tesiste mühendislik istasyonunun adresi kurala izinli kaynak olarak eklenir.
 - Segmentli ağda Suricata alarm üretmez, çünkü saldırı trafiği pfSense'te düşürülür ve OT ağına hiç ulaşmaz.
-- **Bilinen eksik:** Güvenlik sınırı registerına özel kural (SID 9000001) bu testte tetiklenmedi. Aynı yazmayı
-  genel holding register kuralı (9000003) yakaladı. Adres eşleşmesi (0 veya 1 tabanlı adresleme) ayrıca
-  incelenecek.
+- **Düzeltilen eksik (SID 9000001):** Güvenlik sınırı registerına özel kural ilk testte tetiklenmedi; aynı
+  yazmayı genel holding register kuralı (9000003) yakaladı. 12 Aralık 2026'da canlı trafikle yapılan denemede
+  Suricata'nın `address` değerinin 1 tabanlı olduğu görüldü: HR1'e (protokol adresi 1) yapılan FC6 yazması
+  `address 1` ile değil `address 2` ile eşleşiyor (bobin 0 yazması da `address 1` ile eşleşti). Kural
+  `address 2` olarak düzeltildi; yeniden denemede HR1 yazması 9000001 alarmını üretti:
+
+```
+14:22:56 10.10.30.20 -> 10.10.70.10 9000001 FABRIKA-OT Modbus yazma: PLC guvenlik siniri (HR1) degistirilmeye calisildi
+14:22:56 10.10.30.20 -> 10.10.70.10 9000003 FABRIKA-OT Modbus yazma: holding register
+```
 
 ## Tekrar üretme
 

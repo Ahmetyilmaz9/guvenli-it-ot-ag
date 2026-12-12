@@ -24,3 +24,4 @@ Varsayılan: listede olmayan her şey reddedilir ve loglanır.
 | 5 | Misafir | İç ağlar | Tümü | Red | Misafir izolasyonu |
 | 6 | Misafir, Ofis | İnternet | HTTP/HTTPS, DNS | İzin | İnternet erişimi |
 | 7 | Sunucu | pfSense arayüzü | 443 | İzin | Yönetim yalnız sunucu ağından |
+| 8 | OT | pfSense | DNS 53, NTP 123 | İzin | OT internete çıkmaz; ad çözümleme ve saat yalnız pfSense'ten |
