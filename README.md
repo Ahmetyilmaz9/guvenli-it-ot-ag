@@ -31,6 +31,18 @@ Saldırı senaryosu sonuçları: [docs/tests/saldiri-demosu.md](docs/tests/saldi
 
 Anahtarlama katmanı (VLAN, trunk, STP, LACP, ACL) Packet Tracer'da ([test sonuçları](docs/tests/packet-tracer-testi.md)), güvenlik ve sunucu katmanı VirtualBox üzerinde kurulmuştur.
 
+## Yönetim arayüzleri (ana makineden)
+
+| Arayüz | Adres | Not |
+|---|---|---|
+| Grafana panosu | http://127.0.0.1:3000 | "Fabrika IT/OT İzleme" panosu |
+| Zabbix | http://127.0.0.1:8080 | |
+| pfSense | https://127.0.0.1:8443 | |
+
+VirtualBox port yönlendirmesi pfSense WAN'ına gelir. pfSense yalnız ana makineden (10.0.2.2) gelen istekleri
+mon01'e iletir ([`configs/pfsense/yonetim-erisimi.php`](configs/pfsense/yonetim-erisimi.php)). OT'deki HMI
+bilerek dışarı açılmaz.
+
 ## Bileşenler
 
 - **Güvenlik duvarı:** pfSense CE (bölge tabanlı kurallar)
@@ -55,6 +67,6 @@ Anahtarlama katmanı (VLAN, trunk, STP, LACP, ACL) Packet Tracer'da ([test sonu�
 
 ## Testler
 
-Sonuçlar `docs/tests/` altında: bölgeler arası erişim testi, saldırı senaryosu (düz ağ ve segmentli ağ karşılaştırması), uyarı süreleri ve yedekten geri dönüş süresi.
+Sonuçlar `docs/tests/` altında: bölgeler arası erişim testi, saldırı senaryosu (düz ağ ve segmentli ağ karşılaştırması), uyarı süreleri ve yedekten geri dönüş süresi ([yedekten-donus.md](docs/tests/yedekten-donus.md)).
 
 > Saldırı testleri yalnızca bu izole laboratuvarda yapılmıştır.
